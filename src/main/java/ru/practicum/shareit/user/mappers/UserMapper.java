@@ -5,7 +5,7 @@ import ru.practicum.shareit.user.dto.UserDto;
 
 public class UserMapper {
 
-    public static UserDto userToDto(User user){
+    public static UserDto userToDto(User user) {
         UserDto userDto = new UserDto();
 
         userDto.setId(user.getId());

@@ -20,7 +20,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class ShareItServiceTest {
+class ShareItTests {
 
 	private static final ValidatorFactory VALIDATOR_FACTORY =
 			Validation.buildDefaultValidatorFactory();
