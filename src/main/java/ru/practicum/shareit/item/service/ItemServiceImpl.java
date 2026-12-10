@@ -2,7 +2,6 @@ package ru.practicum.shareit.item.service;
 
 import org.springframework.stereotype.Service;
 import ru.practicum.shareit.exceptions.NotFoundException;
-import ru.practicum.shareit.exceptions.ValidException;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.mappers.ItemMapper;
 import ru.practicum.shareit.item.model.Item;
@@ -30,10 +29,8 @@ public class ItemServiceImpl implements ItemService {
     public ItemDto createItem(Long userId, ItemDto itemDto) {
         User owner = findUserOrThrow(userId);
 
-        // Обязательные поля проверяются через @Valid в контроллере.
         Item item = ItemMapper.dtoToItem(itemDto);
 
-        // Владельца определяем по заголовку, а не по JSON.
         item.setOwner(owner);
 
         Item savedItem = itemRepository.createItem(item);
@@ -48,49 +45,25 @@ public class ItemServiceImpl implements ItemService {
 
         Item existingItem = findItemOrThrow(itemId);
 
+//у нас в 47 строке уже в методе точно есть id если бы его не было ошибку бы выбросило до этого => мы не можем упасть с NullPointer ниже
         if (!existingItem.getOwner().getId().equals(userId)) {
             throw new NotFoundException(
                     "Вещь не найдена или не принадлежит пользователю");
         }
 
-        // Сначала проверяем все переданные поля.
-        if (itemDto.getName() != null
-                && itemDto.getName().isBlank()) {
+        if (itemDto.getName() != null && !itemDto.getName().isBlank()) {
+            existingItem.setName(itemDto.getName());
 
-            throw new ValidException(
-                    "Название не может быть пустым");
+        }
+        if (itemDto.getDescription() != null && !itemDto.getDescription().isBlank()) {
+            existingItem.setDescription(itemDto.getDescription());
         }
 
-        if (itemDto.getDescription() != null
-                && itemDto.getDescription().isBlank()) {
-
-            throw new ValidException(
-                    "Описание не может быть пустым");
+        if (itemDto.getAvailable() != null) {
+            existingItem.setAvailable(itemDto.getAvailable());
         }
 
-        // Создаём обновлённый объект после успешных проверок.
-        Item updatedItem = new Item();
-        updatedItem.setId(existingItem.getId());
-        updatedItem.setOwner(existingItem.getOwner());
-        updatedItem.setRequest(existingItem.getRequest());
-
-        updatedItem.setName(
-                itemDto.getName() != null
-                        ? itemDto.getName()
-                        : existingItem.getName());
-
-        updatedItem.setDescription(
-                itemDto.getDescription() != null
-                        ? itemDto.getDescription()
-                        : existingItem.getDescription());
-
-        updatedItem.setAvailable(
-                itemDto.getAvailable() != null
-                        ? itemDto.getAvailable()
-                        : existingItem.getAvailable());
-
-        Item savedItem = itemRepository.updateItem(updatedItem);
-        return ItemMapper.itemToDto(savedItem);
+        return ItemMapper.itemToDto(existingItem);
     }
 
     @Override

@@ -39,11 +39,6 @@ public class UserServiceImpl implements UserService {
     public UserDto updateUser(Long userId, User user) {
         User existingUser = findUserOrThrow(userId);
 
-        // Сначала выполняем все проверки.
-        if (user.getName() != null && user.getName().isBlank()) {
-            throw new ValidException("Некорректное имя");
-        }
-
         if (user.getEmail() != null) {
             var errors = validator.validateProperty(user, "email");
 
@@ -60,21 +55,13 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        User updatedUser = new User();
-        updatedUser.setId(existingUser.getId());
+        existingUser.setEmail(user.getEmail());
 
-        updatedUser.setName(
-                user.getName() != null
-                        ? user.getName()
-                        : existingUser.getName());
+        if (user.getName() != null && !user.getName().isBlank()) {
+            existingUser.setName(user.getName());
+        }
 
-        updatedUser.setEmail(
-                user.getEmail() != null
-                        ? user.getEmail()
-                        : existingUser.getEmail());
-
-        User savedUser = userRepository.updateUser(updatedUser);
-        return UserMapper.userToDto(savedUser);
+        return UserMapper.userToDto(existingUser);
     }
 
     @Override
