@@ -20,7 +20,7 @@ public class ItemDto {
 
 
     @NotNull(message = "Укажите доступность вещи")
-    private Boolean available;
+    Boolean available;
 
     User owner;
 
