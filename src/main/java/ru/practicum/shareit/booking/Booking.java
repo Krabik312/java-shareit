@@ -1,10 +1,8 @@
 package ru.practicum.shareit.booking;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
-import org.hibernate.annotations.ColumnTransformer;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.user.User;
 
