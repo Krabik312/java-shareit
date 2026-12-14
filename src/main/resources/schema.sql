@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     end_date TIMESTAMP NOT NULL,
     item_id BIGINT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     booker_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    status VARCHAR NOT NULL REFERENCES status(status)
+    status VARCHAR NOT NULL REFERENCES status(status),
 
     CONSTRAINT chk_bookings_dates CHECK (end_date > start_date)
 );
@@ -44,7 +44,9 @@ CREATE TABLE IF NOT EXISTS comments (
     text TEXT NOT NULL,
     item_id BIGINT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     author_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    created_at TIMESTAMP NOT NULL
+    created_at TIMESTAMP NOT NULL,
+
+    CONSTRAINT chk_comments_text CHECK (btrim(text) <> '')
 );
 
 

@@ -33,4 +33,5 @@ public class Item {
     @JoinColumn(name = "request_id")
     @ManyToOne(fetch = FetchType.LAZY)
     private ItemRequest request;
+
 }

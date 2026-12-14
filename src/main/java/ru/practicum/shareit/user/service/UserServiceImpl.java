@@ -2,6 +2,7 @@ package ru.practicum.shareit.user.service;
 
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.exceptions.ConflictException;
 import ru.practicum.shareit.exceptions.NotFoundException;
 import ru.practicum.shareit.exceptions.ValidException;
@@ -31,31 +32,28 @@ public class UserServiceImpl implements UserService {
                     "Этот email уже зарегистрирован");
         }
 
-        User savedUser = userRepository.createUser(user);
+        User savedUser = userRepository.save(user);
         return UserMapper.userToDto(savedUser);
     }
 
     @Override
+    @Transactional
     public UserDto updateUser(Long userId, User user) {
         User existingUser = findUserOrThrow(userId);
 
-        if (user.getEmail() != null) {
+        if (user.getEmail() != null && !user.getEmail().isBlank()) {
             var errors = validator.validateProperty(user, "email");
 
-            if (!errors.isEmpty()) {
-                throw new ValidException(
-                        errors.iterator().next().getMessage());
-            }
+            if (errors.isEmpty()) {
+                if (userRepository.existsByEmailAndIdNot(
+                        user.getEmail(), userId)) {
 
-            if (userRepository.existsByEmailAndIdNot(
-                    user.getEmail(), userId)) {
-
-                throw new ConflictException(
-                        "Этот email уже зарегистрирован");
+                    throw new ConflictException(
+                            "Этот email уже зарегистрирован");
+                }
+                existingUser.setEmail(user.getEmail());
             }
         }
-
-        existingUser.setEmail(user.getEmail());
 
         if (user.getName() != null && !user.getName().isBlank()) {
             existingUser.setName(user.getName());
@@ -66,14 +64,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto getUser(Long userId) {
-        User user = findUserOrThrow(userId);
-        return UserMapper.userToDto(user);
+        return UserMapper.userToDto(findUserOrThrow(userId));
     }
 
     @Override
     public void deleteUser(Long userId) {
-        findUserOrThrow(userId);
-        userRepository.deleteUser(userId);
+        userRepository.deleteById(findUserOrThrow(userId).getId());
     }
 
     private User findUserOrThrow(Long userId) {
