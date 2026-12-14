@@ -132,6 +132,7 @@ public class ItemServiceImpl implements ItemService {
 
         return CommentMapper.commentToDto(commentRepository.save(comment));
     }
+
     private User findUserOrThrow(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() ->
