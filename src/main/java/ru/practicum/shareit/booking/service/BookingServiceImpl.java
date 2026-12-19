@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.booking.Booking;
+import ru.practicum.shareit.booking.BookingState;
 import ru.practicum.shareit.booking.Status;
 import ru.practicum.shareit.booking.dto.BookingDto;
 import ru.practicum.shareit.booking.dto.BookingRequest;
@@ -24,6 +25,9 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class BookingServiceImpl implements BookingService {
 
+    private static final List<Status> BLOCKING_STATUSES =
+            List.of(Status.WAITING, Status.APPROVED);
+
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
     private final ItemRepository itemRepository;
@@ -43,6 +47,17 @@ public class BookingServiceImpl implements BookingService {
 
         if (!Boolean.TRUE.equals(item.getAvailable())) {
             throw new ValidException("Вещь недоступна для аренды");
+        }
+
+        boolean hasOverlappingBooking = bookingRepository.existsOverlappingBooking(
+                item.getId(),
+                bookingRequest.getStart(),
+                bookingRequest.getEnd(),
+                BLOCKING_STATUSES
+        );
+
+        if (hasOverlappingBooking) {
+            throw new ValidException("Вещь уже забронирована на указанное время");
         }
 
         Booking booking = BookingMapper.requestToBooking(bookingRequest, booker, item);
@@ -79,16 +94,20 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public List<BookingDto> getAllBookings(String state, Long userId) {
+    public List<BookingDto> getAllBookings(BookingState state, Long userId) {
         return findBookings(state, userId, false);
     }
 
     @Override
-    public List<BookingDto> getAllBookedItems(String state, Long userId) {
+    public List<BookingDto> getAllBookedItems(BookingState state, Long userId) {
         return findBookings(state, userId, true);
     }
 
-    private List<BookingDto> findBookings(String state, Long userId, boolean asOwner) {
+    private List<BookingDto> findBookings(
+            BookingState state,
+            Long userId,
+            boolean asOwner) {
+
         if (!userRepository.existsById(userId)) {
             throw new NotFoundException("Пользователь не найден");
         }
@@ -96,13 +115,14 @@ public class BookingServiceImpl implements BookingService {
         LocalDateTime now = LocalDateTime.now();
 
         List<Booking> bookings = switch (state) {
-            case "ALL" -> bookingRepository.findBookings(userId, asOwner);
-            case "CURRENT" -> bookingRepository.findCurrent(userId, asOwner, now);
-            case "PAST" -> bookingRepository.findPast(userId, asOwner, now);
-            case "FUTURE" -> bookingRepository.findFuture(userId, asOwner, now);
-            case "WAITING" -> bookingRepository.findWithStatus(userId, asOwner, Status.WAITING);
-            case "REJECTED" -> bookingRepository.findWithStatus(userId, asOwner, Status.REJECTED);
-            default -> throw new ValidException("Неизвестный state: " + state);
+            case ALL -> bookingRepository.findBookings(userId, asOwner);
+            case CURRENT -> bookingRepository.findCurrent(userId, asOwner, now);
+            case PAST -> bookingRepository.findPast(userId, asOwner, now);
+            case FUTURE -> bookingRepository.findFuture(userId, asOwner, now);
+            case WAITING -> bookingRepository.findWithStatus(
+                    userId, asOwner, Status.WAITING);
+            case REJECTED -> bookingRepository.findWithStatus(
+                    userId, asOwner, Status.REJECTED);
         };
 
         return bookings.stream()

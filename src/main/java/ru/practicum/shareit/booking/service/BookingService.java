@@ -1,5 +1,6 @@
 package ru.practicum.shareit.booking.service;
 
+import ru.practicum.shareit.booking.BookingState;
 import ru.practicum.shareit.booking.dto.BookingDto;
 import ru.practicum.shareit.booking.dto.BookingRequest;
 
@@ -13,7 +14,7 @@ public interface BookingService {
 
     BookingDto getBooking(Long bookingId, Long userId);
 
-    List<BookingDto> getAllBookings(String state, Long userId);
+    List<BookingDto> getAllBookings(BookingState state, Long userId);
 
-    List<BookingDto> getAllBookedItems(String state, Long userId);
+    List<BookingDto> getAllBookedItems(BookingState state, Long userId);
 }

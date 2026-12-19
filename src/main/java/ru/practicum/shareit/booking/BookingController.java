@@ -45,7 +45,7 @@ public class BookingController {
 
     @GetMapping
     public List<BookingDto> getAllBookings(
-            @RequestParam(defaultValue = "ALL") String state,
+            @RequestParam(defaultValue = "ALL") BookingState state,
             @RequestHeader("X-Sharer-User-Id") Long userId) {
 
         return bookingService.getAllBookings(state, userId);
@@ -53,7 +53,7 @@ public class BookingController {
 
     @GetMapping("/owner")
     public List<BookingDto> getAllBookedItems(
-            @RequestParam(defaultValue = "ALL") String state,
+            @RequestParam(defaultValue = "ALL") BookingState state,
             @RequestHeader("X-Sharer-User-Id") Long userId) {
 
         return bookingService.getAllBookedItems(state, userId);

@@ -1,5 +1,6 @@
 package ru.practicum.shareit.booking.dto;
 
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -19,5 +20,6 @@ public class BookingRequest {
     private LocalDateTime start;
 
     @NotNull(message = "Не указано окончание бронирования")
+    @Future(message = "Окончание бронирования должно быть в будущем")
     private LocalDateTime end;
 }

@@ -2,6 +2,7 @@ package ru.practicum.shareit.booking.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import ru.practicum.shareit.booking.Booking;
 import ru.practicum.shareit.booking.Status;
 
@@ -42,12 +43,26 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             LocalDateTime now);
 
     @Query("""
-        SELECT b FROM Booking b
-        WHERE b.item.id IN ?1
-          AND b.status = ?2
-        ORDER BY b.start ASC
-        """)
+            SELECT b FROM Booking b
+            WHERE b.item.id IN ?1
+              AND b.status = ?2
+            ORDER BY b.start ASC
+            """)
     List<Booking> findBookingsByItemIds(
             List<Long> itemIds,
             Status status);
+
+    @Query("""
+            SELECT CASE WHEN COUNT(b) > 0 THEN true ELSE false END
+            FROM Booking b
+            WHERE b.item.id = :itemId
+              AND b.status IN :statuses
+              AND b.start < :end
+              AND b.end > :start
+            """)
+    boolean existsOverlappingBooking(
+            @Param("itemId") Long itemId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("statuses") List<Status> statuses);
 }
